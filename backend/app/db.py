@@ -78,6 +78,7 @@ def init_schema(conn: sqlite3.Connection) -> None:
           ttl_sec INTEGER NOT NULL,
           auto_fire TEXT NOT NULL DEFAULT '是',
           void_on_reconnect TEXT NOT NULL DEFAULT '否',
+          reconnect_closure TEXT NOT NULL DEFAULT '拉回续待',
           freeze TEXT NOT NULL DEFAULT '否'
         );
         CREATE TABLE IF NOT EXISTS inflight (
@@ -105,3 +106,10 @@ def init_schema(conn: sqlite3.Connection) -> None:
         );
         """
     )
+    # 旧库迁移：「拉回收口」拨位是独立于种子旧格 void_on_reconnect（重连作废）的
+    # 唯一收口裁决位。冷加载旧库时补列，默认落在「拉回续待」（保持旧行为）。
+    cols = {r["name"] for r in conn.execute("PRAGMA table_info(policy)").fetchall()}
+    if "reconnect_closure" not in cols:
+        conn.execute(
+            "ALTER TABLE policy ADD COLUMN reconnect_closure TEXT NOT NULL DEFAULT '拉回续待'"
+        )

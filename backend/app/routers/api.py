@@ -43,6 +43,10 @@ class PolicyIn(BaseModel):
     自动投递: str | None = None
     重连作废: str | None = None
     冻结: str | None = None
+    # 规钉页「拉回收口」拨位：唯一裁决拉回后待投命运的档位。
+    # 同时接受中文页签字段与英文列名两种提交，值支持 拉回作废/拉回续待 及同义写法。
+    拉回收口: str | None = None
+    reconnect_closure: str | None = None
 
 
 class HalfStartIn(BaseModel):
@@ -121,6 +125,11 @@ def reconnect(body: ReconnectIn):
     return S.reconnect(body.会话ID, body.新客户端号)
 
 
+@router.get("/重连口/预览")
+def reconnect_preview(会话ID: int, 新客户端号: str | None = None):
+    return S.reconnect_preview(会话ID, 新客户端号)
+
+
 @router.get("/规钉页")
 def policy_get():
     return S.get_policy()
@@ -133,6 +142,7 @@ def policy_set(body: PolicyIn):
         auto_fire=body.自动投递,
         void_on_reconnect=body.重连作废,
         freeze=body.冻结,
+        reconnect_closure=body.拉回收口 or body.reconnect_closure,
     )
 
 

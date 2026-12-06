@@ -23,6 +23,11 @@ export const api = {
   voidD: (body) => req("/投递廊/废", { method: "POST", body: JSON.stringify(body) }),
   receipts: (id) => req(id == null ? "/收条栏" : "/收条栏?端ID=" + id),
   reconnect: (body) => req("/重连口", { method: "POST", body: JSON.stringify(body) }),
+  reconnectPreview: (sid, ncid) => {
+    const q = "会话ID=" + encodeURIComponent(sid) +
+      (ncid ? "&新客户端号=" + encodeURIComponent(ncid) : "");
+    return req("/重连口/预览?" + q);
+  },
   policy: () => req("/规钉页"),
   setPolicy: (body) => req("/规钉页", { method: "POST", body: JSON.stringify(body) }),
   half: (id) => req(id == null ? "/半投途" : "/半投途?端ID=" + id),

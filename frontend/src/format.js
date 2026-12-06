@@ -23,13 +23,18 @@ export function formatResult(data) {
     );
     skip.add("新会话");
   }
-  if (data.规钉作废 != null) lines.push(`规钉作废：${data.规钉作废}`);
+  if (data.规钉作废 != null) lines.push(`规钉作废（种子旧格，不裁决拉回收口）：${data.规钉作废}`);
+  if (data.拉回收口 != null) lines.push(`拉回收口：${data.拉回收口}`);
+  if (data.裁决 != null) lines.push(`收口裁决：${data.裁决}`);
+  if (data.拉回后客户端号 != null) lines.push(`拉回后客户端标识：${data.拉回后客户端号}`);
   if (Array.isArray(data.待投处置)) {
-    if (!data.待投处置.length) lines.push("待投处置：无");
+    if (!data.待投处置.length) lines.push("待投处置：无待投（干净重连，未触碰任何附着/待投）");
     else {
       lines.push("待投处置：");
       data.待投处置.forEach((a) => {
-        lines.push(`  投递${a.投递ID} → ${a.动作}`);
+        const who = a.遗言ID ? `（遗言${a.遗言ID}）` : "";
+        const after = a.处置后状态 ? ` → 处置后${a.处置后状态}` : "";
+        lines.push(`  投递${a.投递ID}${who} → ${a.动作}${after}`);
       });
     }
     skip.add("待投处置");
@@ -61,7 +66,7 @@ export function formatResult(data) {
     lines.push(`投影 ${data.id} · ${data.kind} · ${data.projection}`);
   } else if (data.id != null && data.ttl_sec != null) {
     lines.push(
-      `规钉已存 · TTL ${data.ttl_sec}秒 · 自动投递 ${data.auto_fire} · 重连作废 ${data.void_on_reconnect} · 冻结 ${data.freeze}`
+      `规钉已存 · TTL ${data.ttl_sec}秒 · 自动投递 ${data.auto_fire} · 重连作废(旧格) ${data.void_on_reconnect} · 拉回收口 ${data.reconnect_closure ?? data.拉回收口} · 冻结 ${data.freeze}`
     );
   }
 

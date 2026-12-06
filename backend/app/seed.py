@@ -23,7 +23,8 @@ def seed_if_empty() -> None:
             ],
         )
         conn.execute(
-            "INSERT INTO policy(id, ttl_sec, auto_fire, void_on_reconnect, freeze) VALUES (1, 300, '是', '否', '否')"
+            "INSERT INTO policy(id, ttl_sec, auto_fire, void_on_reconnect, reconnect_closure, freeze) "
+            "VALUES (1, 300, '是', '否', '拉回续待', '否')"
         )
         conn.execute(
             "INSERT INTO sessions(id, device_id, client_id, state, attached_will_id, opened_at) VALUES (1, 1, 'cli-jia-01', '在线', NULL, ?)",
